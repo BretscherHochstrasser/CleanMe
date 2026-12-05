@@ -3,8 +3,11 @@ package ch.bretscherhochstrasser.cleanme.service
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.IBinder
 import android.view.WindowManager
+import androidx.core.app.ServiceCompat
 import androidx.lifecycle.LifecycleService
 import ch.bretscherhochstrasser.cleanme.annotation.ApplicationScope
 import ch.bretscherhochstrasser.cleanme.deviceusage.DeviceUsageObserver
@@ -79,9 +82,15 @@ class CleanMeService : LifecycleService() {
 
     private fun startIfNotObserving() {
         if (!observingDeviceUsage) {
-            startForeground(
+            ServiceCompat.startForeground(
+                this,
                 NotificationHelper.NOTIFICATION_ID_SERVICE,
-                notificationHelper.createServiceNotification(deviceUsageStatsManager.deviceUsageStats.valueNN)
+                notificationHelper.createServiceNotification(deviceUsageStatsManager.deviceUsageStats.valueNN),
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+                } else {
+                    0
+                }
             )
             observingDeviceUsage = true
             observer.startObserveDeviceState()
@@ -92,7 +101,7 @@ class CleanMeService : LifecycleService() {
         if (observingDeviceUsage) {
             observer.stopObserveDeviceState()
             observingDeviceUsage = false
-            stopForeground(true)
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
             stopSelf()
         }
     }
