@@ -73,18 +73,11 @@ class SettingsActivity : AppCompatActivity() {
         binding.switchStartOnBoot.setOnCheckedChangeListener(switchStartOnBootListener)
 
         binding.buttonEditCleanInterval.setOnClickListener {
-            // TODO(jcenter): replace mobi.upod TimeDurationPickerDialog
-            // TimeDurationPickerDialog(
-            //     this,
-            //     { _: TimeDurationPicker, interval: Long ->
-            //         val newCleanInterval = Duration.ofMillis(interval)
-            //         appSettings.cleanInterval = newCleanInterval
-            //         setCleanIntervalLabel(newCleanInterval)
-            //         triggerOverlayRefresh()
-            //     },
-            //     appSettings.cleanInterval.toMillis(),
-            //     TimeDurationPicker.HH_MM
-            // ).show()
+            CleanIntervalPickerDialog(this, appSettings.cleanInterval) { newCleanInterval ->
+                appSettings.cleanInterval = newCleanInterval
+                setCleanIntervalLabel(newCleanInterval)
+                triggerOverlayRefresh()
+            }.show()
         }
 
         if (appSettings.overlaySupported) {

@@ -37,6 +37,9 @@
         <item quantity="other">%d minutes</item>
     </plurals>
     <string name="settings_button_edit_clean_interval">edit clean reminder interval</string>
+    <string name="settings_dialog_clean_interval_title">Clean reminder interval</string>
+    <string name="settings_dialog_clean_interval_hours">hours</string>
+    <string name="settings_dialog_clean_interval_minutes">minutes</string>
     <string name="settings_section_title_overlay">Particle Overlay</string>
     <string name="settings_description_overlay_not_supported">The particle overlay feature is not supported on Android 12 or later.\n\nSince Android 12 all input is blocked if an overlay window is displayed above other apps. This new operating system behavior renders the particle overlay unusable.</string>
     <string name="settings_switch_enable_overlay_label">Show particle screen overlay</string>

@@ -6,11 +6,15 @@ import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import android.view.View
 import android.widget.ImageView
+import android.widget.NumberPicker
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.espresso.UiController
+import androidx.test.espresso.ViewAction
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasExtra
+import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import com.google.android.material.slider.Slider
 import org.hamcrest.CoreMatchers.`is`
@@ -82,4 +86,32 @@ fun chooser(intentMatcher: Matcher<Intent>): Matcher<Intent> {
 fun getString(@StringRes resId: Int, vararg formatArgs: Any): String {
     val appContext = ApplicationProvider.getApplicationContext<App>()
     return appContext.getString(resId, *formatArgs)
+}
+
+/**
+ * Checks if the number picker has the given value
+ */
+fun withNumberPickerValue(value: Int) = object : TypeSafeMatcher<View>() {
+
+    override fun describeTo(description: Description) {
+        description.appendText("NumberPicker with value $value")
+    }
+
+    override fun matchesSafely(view: View): Boolean {
+        return view is NumberPicker && view.value == value
+    }
+}
+
+/**
+ * Sets the value of a number picker
+ */
+fun setNumberPickerValue(value: Int) = object : ViewAction {
+
+    override fun getConstraints(): Matcher<View> = isAssignableFrom(NumberPicker::class.java)
+
+    override fun getDescription(): String = "set NumberPicker value to $value"
+
+    override fun perform(uiController: UiController, view: View) {
+        (view as NumberPicker).value = value
+    }
 }

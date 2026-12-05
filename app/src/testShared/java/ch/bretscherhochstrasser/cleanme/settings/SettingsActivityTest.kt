@@ -31,7 +31,6 @@ import org.hamcrest.CoreMatchers.allOf
 import org.hamcrest.CoreMatchers.not
 import org.junit.After
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mock
@@ -166,7 +165,6 @@ class SettingsActivityTest : MockitoTest() {
         }
     }
 
-    @Ignore("TODO(jcenter): duration picker temporarily disabled")
     @Test
     fun testSetCleanIntervalSelection() {
         whenever(mockAppSettings.cleanInterval).thenReturn(Duration.ofHours(1))
@@ -186,16 +184,17 @@ class SettingsActivityTest : MockitoTest() {
             )
 
             onView(withId(R.id.button_edit_clean_interval)).perform(scrollTo(), click())
-            // TODO(jcenter): adapt to the replacement duration picker
-            // // selection dialog opens
-            // onView(withId(R.id.hours)).inRoot(isDialog()).check(matches(withText("01")))
-            // onView(withId(R.id.minutes)).inRoot(isDialog()).check(matches(withText("00")))
-            // // enter new time
-            // onView(withId(R.id.clear)).inRoot(isDialog()).perform(click())
-            // onView(withId(R.id.numPad4)).inRoot(isDialog()).perform(click())
-            // onView(withId(R.id.numPad3)).inRoot(isDialog()).perform(click())
-            // onView(withId(R.id.numPad0)).inRoot(isDialog()).perform(click())
-            // onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click())
+            // selection dialog opens
+            onView(withId(R.id.number_picker_hours)).inRoot(isDialog())
+                .check(matches(withNumberPickerValue(1)))
+            onView(withId(R.id.number_picker_minutes)).inRoot(isDialog())
+                .check(matches(withNumberPickerValue(0)))
+            // enter new time
+            onView(withId(R.id.number_picker_hours)).inRoot(isDialog())
+                .perform(setNumberPickerValue(4))
+            onView(withId(R.id.number_picker_minutes)).inRoot(isDialog())
+                .perform(setNumberPickerValue(30))
+            onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click())
 
             verify(mockAppSettings).cleanInterval = Duration.ofHours(4).plusMinutes(30)
             verify(mockUsageStatsManager).updateUsageStats()
