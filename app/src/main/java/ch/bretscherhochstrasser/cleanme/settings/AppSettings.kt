@@ -27,6 +27,7 @@ class AppSettings(@AppContext private val context: Context) {
         private const val PREF_OVERLAY_PARTICLE_SIZE = "overlay_particle_size"
         private const val PREF_OVERLAY_PARICLE_GROWTH_MODEL = "overlay_particle_growth_model"
         private const val PREF_START_ON_BOOT = "start_on_boot"
+        private const val PREF_WELCOME_COMPLETED = "welcome_completed"
 
         private const val DEFAULT_CLEAN_INTERVAL = 120 // 2 hours
         private const val DEFAULT_MAX_OVERLAY_PARTICLE_COUNT = 25
@@ -159,6 +160,17 @@ class AppSettings(@AppContext private val context: Context) {
         }
         set(value) {
             settings.edit().putString(PREF_OVERLAY_PARICLE_GROWTH_MODEL, value.name).apply()
+        }
+
+    /**
+     * Indicates whether the user has completed (or skipped) the welcome wizard
+     */
+    var welcomeCompleted: Boolean
+        get() {
+            return settings.getBoolean(PREF_WELCOME_COMPLETED, false)
+        }
+        set(value) {
+            settings.edit().putBoolean(PREF_WELCOME_COMPLETED, value).apply()
         }
 
     /**

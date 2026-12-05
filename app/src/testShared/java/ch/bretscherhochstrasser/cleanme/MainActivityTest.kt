@@ -2,7 +2,6 @@ package ch.bretscherhochstrasser.cleanme
 
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.MutableLiveData
-import androidx.test.core.app.ApplicationProvider
 import androidx.test.core.app.launchActivity
 import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.intent.Intents.intended
@@ -16,7 +15,6 @@ import ch.bretscherhochstrasser.cleanme.deviceusage.DeviceUsageStatsManager
 import ch.bretscherhochstrasser.cleanme.settings.AppSettings
 import org.junit.After
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mock
@@ -54,15 +52,11 @@ class MainActivityTest : MockitoTest() {
         Intents.release()
     }
 
-    @Ignore("TODO(jcenter): welcome screen temporarily disabled")
     @Test
     fun testWizardStartedOnFirstStart() {
 
         //make sure welcome-completed flag is false
-        // TODO(jcenter): WelcomeSharedPreferencesHelper.removeWelcomeCompleted(
-        //     ApplicationProvider.getApplicationContext<App>(),
-        //     ""
-        // )
+        whenever(mockAppSettings.welcomeCompleted).thenReturn(false)
 
         launchActivity<MainActivity>()
 
@@ -73,10 +67,7 @@ class MainActivityTest : MockitoTest() {
     fun testWizardNotStartedIfAlreadyFinished() {
 
         //make sure welcome-completed flag is true
-        // TODO(jcenter): WelcomeSharedPreferencesHelper.storeWelcomeCompleted(
-        //     ApplicationProvider.getApplicationContext<App>(),
-        //     ""
-        // )
+        whenever(mockAppSettings.welcomeCompleted).thenReturn(true)
 
         val scenario = launchActivity<MainActivity>()
 

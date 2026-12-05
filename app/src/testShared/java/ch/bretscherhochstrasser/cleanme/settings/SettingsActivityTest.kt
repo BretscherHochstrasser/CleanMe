@@ -290,10 +290,13 @@ class SettingsActivityTest : MockitoTest() {
 
             onView(withId(R.id.switch_overlay_enabled)).perform(scrollTo(), click())
             checkPermissionInfoDialogShown()
-            // click top left corner of the screen, outside of the dialog window
+            // click at the left screen edge, vertically centered: outside of the dialog window
+            // (which has horizontal margins) and not on top of the system bars
             onView(withText(R.string.settings_dialog_overlay_permission_info_message)).perform(
                 GeneralClickAction(
-                    Tap.SINGLE, { FloatArray(2) { 1f } }, Press.FINGER,
+                    Tap.SINGLE,
+                    { view -> floatArrayOf(1f, view.resources.displayMetrics.heightPixels / 2f) },
+                    Press.FINGER,
                     InputDevice.SOURCE_UNKNOWN, MotionEvent.BUTTON_PRIMARY, null
                 )
             )

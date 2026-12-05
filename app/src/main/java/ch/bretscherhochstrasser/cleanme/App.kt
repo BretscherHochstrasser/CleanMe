@@ -7,6 +7,7 @@ import ch.bretscherhochstrasser.cleanme.annotation.AppContext
 import ch.bretscherhochstrasser.cleanme.annotation.ApplicationScope
 import ch.bretscherhochstrasser.cleanme.service.ServiceHelper
 import ch.bretscherhochstrasser.cleanme.settings.AppSettings
+import ch.bretscherhochstrasser.cleanme.settings.SettingsMigration
 import com.jakewharton.threetenabp.AndroidThreeTen
 import timber.log.Timber
 import toothpick.ktp.KTP
@@ -21,6 +22,7 @@ class App : Application() {
 
     private val serviceHelper: ServiceHelper by inject()
     private val appSettings: AppSettings by inject()
+    private val settingsMigration: SettingsMigration by inject()
 
     override fun onCreate() {
         super.onCreate()
@@ -37,6 +39,8 @@ class App : Application() {
                     )
                 }
             }).inject(this)
+
+        settingsMigration.migrate()
 
         if (appSettings.serviceEnabled) {
             serviceHelper.startObserveDeviceUsage()

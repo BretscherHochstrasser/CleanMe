@@ -19,12 +19,12 @@
         <!-- no special customizations in non-dark mode -->
     </style>
 
-    <!-- TODO(jcenter): Custom WelcomeScreenTheme, re-add once welcome screen is re-implemented -->
+    <!-- Theme for the welcome wizard, without action bar -->
     <style name="CleanMeWelcomeScreenTheme" parent="AppTheme">
-        <!--
-        <item name="welcomeButtonDoneText">@string/welcome_button_done</item>
-        <item name="welcomeButtonSkipText">@string/welcome_button_skip</item>
-        -->
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:statusBarColor">@color/primaryDarkColor</item>
+        <item name="android:navigationBarColor">@color/primaryDarkColor</item>
     </style>
 
 </resources>

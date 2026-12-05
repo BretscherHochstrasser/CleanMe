@@ -13,6 +13,8 @@ import ch.bretscherhochstrasser.cleanme.BuildConfig
 import ch.bretscherhochstrasser.cleanme.R
 import ch.bretscherhochstrasser.cleanme.annotation.ApplicationScope
 import ch.bretscherhochstrasser.cleanme.databinding.ActivityAboutBinding
+import ch.bretscherhochstrasser.cleanme.welcome.WelcomeHelper
+import ch.bretscherhochstrasser.cleanme.welcome.WelcomeWizardActivity
 import com.google.android.gms.oss.licenses.OssLicensesMenuActivity
 import toothpick.ktp.KTP
 import toothpick.smoothie.lifecycle.closeOnDestroy
@@ -28,8 +30,7 @@ class AboutActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityAboutBinding
 
-    // TODO(jcenter): re-enable once welcome screen is re-implemented locally
-    // private val welcomeScreen = WelcomeHelper(this, WelcomeWizardActivity::class.java)
+    private val welcomeScreen = WelcomeHelper(this, WelcomeWizardActivity::class.java)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -123,8 +124,7 @@ class AboutActivity : AppCompatActivity() {
             """.trimIndent()
 
     private fun showWelcomeScreenAgain() {
-        // TODO(jcenter): re-enable once welcome screen is re-implemented locally
-        // welcomeScreen.forceShow()
+        welcomeScreen.forceShow()
     }
 
 }

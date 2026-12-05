@@ -16,6 +16,8 @@ import ch.bretscherhochstrasser.cleanme.helper.formatCountdownHoursAndMinutes
 import ch.bretscherhochstrasser.cleanme.service.ReminderManager
 import ch.bretscherhochstrasser.cleanme.settings.AppSettings
 import ch.bretscherhochstrasser.cleanme.settings.SettingsActivity
+import ch.bretscherhochstrasser.cleanme.welcome.WelcomeHelper
+import ch.bretscherhochstrasser.cleanme.welcome.WelcomeWizardActivity
 import toothpick.ktp.KTP
 import toothpick.ktp.delegate.inject
 import toothpick.smoothie.lifecycle.closeOnDestroy
@@ -26,8 +28,7 @@ class MainActivity : AppCompatActivity() {
     private val reminderManager: ReminderManager by inject<ReminderManager>()
     private val appSettings: AppSettings by inject<AppSettings>()
 
-    // TODO(jcenter): re-enable once welcome screen is re-implemented locally
-    // private val welcomeScreen = WelcomeHelper(this, WelcomeWizardActivity::class.java)
+    private val welcomeScreen = WelcomeHelper(this, WelcomeWizardActivity::class.java)
 
     private lateinit var binding: ActivityMainBinding
 
@@ -37,8 +38,7 @@ class MainActivity : AppCompatActivity() {
             .closeOnDestroy(this)
             .inject(this)
 
-        // TODO(jcenter): re-enable once welcome screen is re-implemented locally
-        // welcomeScreen.show(savedInstanceState)
+        welcomeScreen.show(savedInstanceState, appSettings.welcomeCompleted)
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -71,8 +71,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        // TODO(jcenter): re-enable once welcome screen is re-implemented locally
-        // welcomeScreen.onSaveInstanceState(outState)
+        welcomeScreen.onSaveInstanceState(outState)
     }
 
     private fun onUpdateDeviceStats(stats: DeviceUsageStats) {

@@ -13,6 +13,7 @@
     <string name="welcome_overlay_text">Clean Me kann ein Bildschirm-Overlay über allen Apps anzeigen, der sich mit der Zeit mit Partikeln füllt. Dies soll dich zusätzlich daran erinnern, dass dein Gerät durch die Benutzung dreckiger wird.\nDer Bildschirm-Overlay ist in der Grundeinstellung ausgeschaltet. Du kannst ihn in den Einstellungen einschalten.</string>
     <string name="welcome_button_done">Fertig</string>
     <string name="welcome_button_skip">Überspringen</string>
+    <string name="welcome_button_next">Weiter</string>
 
     <string name="main_label_time_until_clean">Nutzungszeit übrig bis zur Erinnerung</string>
     <string name="main_label_time_since_interval">Nutzungszeit seit der Erinnerung</string>

@@ -28,7 +28,6 @@ import org.hamcrest.CoreMatchers.allOf
 import org.hamcrest.CoreMatchers.containsString
 import org.junit.After
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import toothpick.Toothpick
@@ -142,7 +141,6 @@ class AboutActivityTest {
         }
     }
 
-    @Ignore("TODO(jcenter): welcome screen temporarily disabled")
     @Test
     fun testShowWelcomeWizardAgain() {
         launchActivity<AboutActivity>().use {
