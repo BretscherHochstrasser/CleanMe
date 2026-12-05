@@ -13,6 +13,7 @@ import ch.bretscherhochstrasser.cleanme.databinding.ActivityMainBinding
 import ch.bretscherhochstrasser.cleanme.deviceusage.DeviceUsageStats
 import ch.bretscherhochstrasser.cleanme.deviceusage.DeviceUsageStatsManager
 import ch.bretscherhochstrasser.cleanme.helper.formatCountdownHoursAndMinutes
+import ch.bretscherhochstrasser.cleanme.notification.NotificationPermissionHelper
 import ch.bretscherhochstrasser.cleanme.service.ReminderManager
 import ch.bretscherhochstrasser.cleanme.settings.AppSettings
 import ch.bretscherhochstrasser.cleanme.settings.SettingsActivity
@@ -29,6 +30,7 @@ class MainActivity : AppCompatActivity() {
     private val appSettings: AppSettings by inject<AppSettings>()
 
     private val welcomeScreen = WelcomeHelper(this, WelcomeWizardActivity::class.java)
+    private val notificationPermissionHelper = NotificationPermissionHelper(this)
 
     private lateinit var binding: ActivityMainBinding
 
@@ -39,6 +41,7 @@ class MainActivity : AppCompatActivity() {
             .inject(this)
 
         welcomeScreen.show(savedInstanceState, appSettings.welcomeCompleted)
+        notificationPermissionHelper.onCreate(savedInstanceState)
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -57,6 +60,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        // ask for the notification permission after the welcome wizard was completed
+        if (appSettings.welcomeCompleted) {
+            notificationPermissionHelper.requestPermissionIfRequired()
+        }
+    }
+
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         menuInflater.inflate(R.menu.main_menu, menu)
         return true
@@ -72,6 +83,7 @@ class MainActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         welcomeScreen.onSaveInstanceState(outState)
+        notificationPermissionHelper.onSaveInstanceState(outState)
     }
 
     private fun onUpdateDeviceStats(stats: DeviceUsageStats) {

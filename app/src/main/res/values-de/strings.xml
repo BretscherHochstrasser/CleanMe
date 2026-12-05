@@ -87,5 +87,7 @@
     <string name="notification_service_action_settings">Einstellungen</string>
     <string name="notification_reminder_title">Zeit zum Reinigen!</string>
     <string name="notification_reminder_text">Dies ist deine Erinnerung, das Gerät zu reinigen.</string>
+    <string name="notification_permission_denied_info">Ohne Berechtigung für Benachrichtigungen kann Clean Me dich nicht ans Reinigen erinnern.</string>
+    <string name="notification_permission_denied_action_settings">Einstellungen</string>
 
 </resources>

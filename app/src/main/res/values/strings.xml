@@ -87,5 +87,7 @@
     <string name="notification_service_action_settings">Settings</string>
     <string name="notification_reminder_title">Time to clean!</string>
     <string name="notification_reminder_text">This is your reminder to clean your device.</string>
+    <string name="notification_permission_denied_info">Without notification permission, Clean Me cannot remind you to clean your device.</string>
+    <string name="notification_permission_denied_action_settings">Settings</string>
 
 </resources>
