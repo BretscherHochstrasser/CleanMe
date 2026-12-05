@@ -1,5 +1,6 @@
 package ch.bretscherhochstrasser.cleanme.about
 
+import ch.bretscherhochstrasser.cleanme.helper.applySystemBarInsetsAsPadding
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -41,6 +42,7 @@ class AboutActivity : AppCompatActivity() {
 
         binding = ActivityAboutBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.applySystemBarInsetsAsPadding()
 
         binding.labelAppVersion.text = BuildConfig.VERSION_NAME
 

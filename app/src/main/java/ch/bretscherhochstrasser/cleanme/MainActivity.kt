@@ -1,5 +1,6 @@
 package ch.bretscherhochstrasser.cleanme
 
+import ch.bretscherhochstrasser.cleanme.helper.applySystemBarInsetsAsPadding
 import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
@@ -45,6 +46,7 @@ class MainActivity : AppCompatActivity() {
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.applySystemBarInsetsAsPadding()
 
         deviceUsageStatsManager.deviceUsageStats.observe(this, {
             onUpdateDeviceStats(it)

@@ -1,5 +1,6 @@
 package ch.bretscherhochstrasser.cleanme.settings
 
+import ch.bretscherhochstrasser.cleanme.helper.applySystemBarInsetsAsPadding
 import android.os.Bundle
 import android.view.View
 import android.widget.CompoundButton
@@ -55,6 +56,7 @@ class SettingsActivity : AppCompatActivity() {
 
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.applySystemBarInsetsAsPadding()
 
         switchTrackDeviceUsageListener = CompoundButton.OnCheckedChangeListener { _, isChecked ->
             appSettings.serviceEnabled = isChecked
