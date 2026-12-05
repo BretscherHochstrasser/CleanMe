@@ -1,24 +1,26 @@
-apply plugin: 'com.android.application'
-apply plugin: 'kotlin-android'
-apply plugin: 'kotlin-kapt'
-apply plugin: 'com.google.android.gms.oss-licenses-plugin'
+plugins {
+    id 'com.android.application'
+    id 'com.android.legacy-kapt'
+    id 'com.google.android.gms.oss-licenses-plugin'
+}
 
 android {
-    compileSdkVersion 31
-    buildToolsVersion '31.0.0'
+    namespace = 'ch.bretscherhochstrasser.cleanme'
+    compileSdk = 36
 
     defaultConfig {
-        applicationId "ch.bretscherhochstrasser.cleanme"
-        minSdkVersion 21
-        targetSdkVersion 31
-        versionName "1.0.0"
-        versionCode versionCodeFromName(versionName)
+        applicationId = "ch.bretscherhochstrasser.cleanme"
+        minSdk = 21
+        targetSdk = 31
+        versionName = "1.0.0"
+        versionCode = versionCodeFromName(versionName)
 
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildFeatures {
-        viewBinding true
+        viewBinding = true
+        buildConfig = true
     }
 
     signingConfigs {
@@ -34,26 +36,22 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled true
+            minifyEnabled = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
+            signingConfig = signingConfigs.release
         }
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
-    }
-
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     testOptions {
         unitTests {
             includeAndroidResources = true
         }
-        execution 'ANDROIDX_TEST_ORCHESTRATOR'
+        execution = 'ANDROIDX_TEST_ORCHESTRATOR'
     }
 
     sourceSets {
@@ -65,13 +63,11 @@ android {
             java.srcDir sharedTestDir
         }
     }
+}
 
-    applicationVariants.all { variant ->
-        variant.outputs.all {
-            outputFileName = "cleanme-${variant.versionName}-${variant.name}.apk"
-        }
-    }
-
+// APK names: cleanme-<versionName>-<buildType>.apk
+base {
+    archivesName = "cleanme-${android.defaultConfig.versionName}"
 }
 
 dependencies {
