@@ -59,7 +59,7 @@ class ParticleOverlayView(context: Context) : View(context) {
         return particle
     }
 
-    override fun draw(canvas: Canvas?) {
+    override fun draw(canvas: Canvas) {
         super.draw(canvas)
         if (canvas != null) {
             val particleSize = TypedValue.applyDimension(

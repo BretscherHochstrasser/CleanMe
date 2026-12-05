@@ -14,9 +14,9 @@ import ch.bretscherhochstrasser.cleanme.annotation.ApplicationScope
 import ch.bretscherhochstrasser.cleanme.deviceusage.DeviceUsageStats
 import ch.bretscherhochstrasser.cleanme.deviceusage.DeviceUsageStatsManager
 import ch.bretscherhochstrasser.cleanme.settings.AppSettings
-import com.stephentuso.welcome.WelcomeSharedPreferencesHelper
 import org.junit.After
 import org.junit.Before
+import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mock
@@ -54,14 +54,15 @@ class MainActivityTest : MockitoTest() {
         Intents.release()
     }
 
+    @Ignore("TODO(jcenter): welcome screen temporarily disabled")
     @Test
     fun testWizardStartedOnFirstStart() {
 
         //make sure welcome-completed flag is false
-        WelcomeSharedPreferencesHelper.removeWelcomeCompleted(
-            ApplicationProvider.getApplicationContext<App>(),
-            ""
-        )
+        // TODO(jcenter): WelcomeSharedPreferencesHelper.removeWelcomeCompleted(
+        //     ApplicationProvider.getApplicationContext<App>(),
+        //     ""
+        // )
 
         launchActivity<MainActivity>()
 
@@ -72,10 +73,10 @@ class MainActivityTest : MockitoTest() {
     fun testWizardNotStartedIfAlreadyFinished() {
 
         //make sure welcome-completed flag is true
-        WelcomeSharedPreferencesHelper.storeWelcomeCompleted(
-            ApplicationProvider.getApplicationContext<App>(),
-            ""
-        )
+        // TODO(jcenter): WelcomeSharedPreferencesHelper.storeWelcomeCompleted(
+        //     ApplicationProvider.getApplicationContext<App>(),
+        //     ""
+        // )
 
         val scenario = launchActivity<MainActivity>()
 

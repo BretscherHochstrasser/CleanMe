@@ -17,8 +17,6 @@ import ch.bretscherhochstrasser.cleanme.service.ServiceHelper
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.slider.Slider
 import com.google.android.material.switchmaterial.SwitchMaterial
-import mobi.upod.timedurationpicker.TimeDurationPicker
-import mobi.upod.timedurationpicker.TimeDurationPickerDialog
 import org.threeten.bp.Duration
 import toothpick.ktp.KTP
 import toothpick.ktp.binding.bind
@@ -75,17 +73,18 @@ class SettingsActivity : AppCompatActivity() {
         binding.switchStartOnBoot.setOnCheckedChangeListener(switchStartOnBootListener)
 
         binding.buttonEditCleanInterval.setOnClickListener {
-            TimeDurationPickerDialog(
-                this,
-                { _: TimeDurationPicker, interval: Long ->
-                    val newCleanInterval = Duration.ofMillis(interval)
-                    appSettings.cleanInterval = newCleanInterval
-                    setCleanIntervalLabel(newCleanInterval)
-                    triggerOverlayRefresh()
-                },
-                appSettings.cleanInterval.toMillis(),
-                TimeDurationPicker.HH_MM
-            ).show()
+            // TODO(jcenter): replace mobi.upod TimeDurationPickerDialog
+            // TimeDurationPickerDialog(
+            //     this,
+            //     { _: TimeDurationPicker, interval: Long ->
+            //         val newCleanInterval = Duration.ofMillis(interval)
+            //         appSettings.cleanInterval = newCleanInterval
+            //         setCleanIntervalLabel(newCleanInterval)
+            //         triggerOverlayRefresh()
+            //     },
+            //     appSettings.cleanInterval.toMillis(),
+            //     TimeDurationPicker.HH_MM
+            // ).show()
         }
 
         if (appSettings.overlaySupported) {
