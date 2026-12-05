@@ -16,6 +16,7 @@ import ch.bretscherhochstrasser.cleanme.deviceusage.DeviceUsageStatsManager
 import ch.bretscherhochstrasser.cleanme.helper.formatCountdownHoursAndMinutes
 import ch.bretscherhochstrasser.cleanme.notification.NotificationPermissionHelper
 import ch.bretscherhochstrasser.cleanme.service.ReminderManager
+import ch.bretscherhochstrasser.cleanme.service.ServiceHelper
 import ch.bretscherhochstrasser.cleanme.settings.AppSettings
 import ch.bretscherhochstrasser.cleanme.settings.SettingsActivity
 import ch.bretscherhochstrasser.cleanme.welcome.WelcomeHelper
@@ -29,6 +30,7 @@ class MainActivity : AppCompatActivity() {
     private val deviceUsageStatsManager: DeviceUsageStatsManager by inject<DeviceUsageStatsManager>()
     private val reminderManager: ReminderManager by inject<ReminderManager>()
     private val appSettings: AppSettings by inject<AppSettings>()
+    private val serviceHelper: ServiceHelper by inject<ServiceHelper>()
 
     private val welcomeScreen = WelcomeHelper(this, WelcomeWizardActivity::class.java)
     private val notificationPermissionHelper = NotificationPermissionHelper(this)
@@ -64,6 +66,10 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // make sure the service is running, starting it in the background may not have been allowed
+        if (appSettings.serviceEnabled) {
+            serviceHelper.startObserveDeviceUsage()
+        }
         // ask for the notification permission after the welcome wizard was completed
         if (appSettings.welcomeCompleted) {
             notificationPermissionHelper.requestPermissionIfRequired()
