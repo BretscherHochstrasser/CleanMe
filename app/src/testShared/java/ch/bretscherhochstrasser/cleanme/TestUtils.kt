@@ -4,11 +4,14 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
+import android.os.SystemClock
 import android.view.View
 import android.widget.ImageView
 import android.widget.NumberPicker
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.lifecycle.Lifecycle
+import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.UiController
 import androidx.test.espresso.ViewAction
@@ -113,5 +116,33 @@ fun setNumberPickerValue(value: Int) = object : ViewAction {
 
     override fun perform(uiController: UiController, view: View) {
         (view as NumberPicker).value = value
+    }
+}
+
+/**
+ * true when running on a device or emulator (ART reports itself as "Dalvik"), false when running
+ * as local unit test on the JVM (plain or Robolectric)
+ */
+val isRunningOnDevice: Boolean
+    get() = System.getProperty("java.vm.name") == "Dalvik"
+
+/**
+ * Waits until the activity of the scenario is destroyed, after it finished itself. Fails if this
+ * does not happen within the timeout.
+ *
+ * Call this before closing the scenario: if the activity is still finishing, ActivityScenario.close()
+ * tries to finish it again and runs into a 45 second timeout in androidx.test (showing a white
+ * screen meanwhile). Does nothing under Robolectric, which does not move finished activities to
+ * the destroyed state (and closes the scenario without delay).
+ */
+fun ActivityScenario<*>.awaitDestroyed(timeoutMillis: Long = 5_000) {
+    if (!isRunningOnDevice) return
+    val deadline = SystemClock.uptimeMillis() + timeoutMillis
+    // state is not available (throws) while a lifecycle transition is in progress
+    while (runCatching { state }.getOrNull() != Lifecycle.State.DESTROYED) {
+        check(SystemClock.uptimeMillis() < deadline) {
+            "Activity was not destroyed within $timeoutMillis ms"
+        }
+        Thread.sleep(50)
     }
 }

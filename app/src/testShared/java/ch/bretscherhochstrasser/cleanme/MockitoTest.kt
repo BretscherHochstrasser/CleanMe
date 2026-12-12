@@ -37,7 +37,7 @@ open class MockitoTest {
         // Local unit tests (plain JVM or Robolectric) are not affected, regardless of the SDK.
         assumeTrue(
             "Mockito inline mocking requires API 28+ on a device",
-            !isAndroidRuntime || Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+            !isRunningOnDevice || Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
         )
         closeable = MockitoAnnotations.openMocks(this)
     }
@@ -48,8 +48,4 @@ open class MockitoTest {
         // null if the test was skipped before the mocks were opened
         closeable?.close()
     }
-
-    /** true on a device or emulator (ART reports itself as "Dalvik"), false on the JVM */
-    private val isAndroidRuntime: Boolean
-        get() = System.getProperty("java.vm.name") == "Dalvik"
 }

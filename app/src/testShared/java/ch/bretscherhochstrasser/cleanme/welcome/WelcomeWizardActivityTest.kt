@@ -11,6 +11,7 @@ import androidx.test.espresso.matcher.ViewMatchers.*
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import ch.bretscherhochstrasser.cleanme.MockitoTest
 import ch.bretscherhochstrasser.cleanme.R
+import ch.bretscherhochstrasser.cleanme.awaitDestroyed
 import ch.bretscherhochstrasser.cleanme.annotation.ApplicationScope
 import ch.bretscherhochstrasser.cleanme.settings.AppSettings
 import ch.bretscherhochstrasser.cleanme.withDrawable
@@ -86,6 +87,7 @@ class WelcomeWizardActivityTest : MockitoTest() {
 
             // getResult() waits until the activity is finished
             assertThat(it.result.resultCode, Is(Activity.RESULT_OK))
+            it.awaitDestroyed()
             verify(mockAppSettings).welcomeCompleted = true
         }
     }
@@ -125,6 +127,7 @@ class WelcomeWizardActivityTest : MockitoTest() {
 
             // getResult() waits until the activity is finished
             assertThat(it.result.resultCode, Is(Activity.RESULT_OK))
+            it.awaitDestroyed()
             verify(mockAppSettings).welcomeCompleted = true
         }
     }
