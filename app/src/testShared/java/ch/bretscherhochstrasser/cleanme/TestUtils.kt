@@ -15,9 +15,12 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.UiController
 import androidx.test.espresso.ViewAction
+import androidx.test.espresso.ViewInteraction
+import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasExtra
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
+import androidx.test.espresso.matcher.ViewMatchers.isDisplayingAtLeast
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import com.google.android.material.slider.Slider
 import org.hamcrest.CoreMatchers.`is`
@@ -144,5 +147,25 @@ fun ActivityScenario<*>.awaitDestroyed(timeoutMillis: Long = 5_000) {
             "Activity was not destroyed within $timeoutMillis ms"
         }
         Thread.sleep(50)
+    }
+}
+
+/**
+ * Waits until the view is displayed to at least 90% of its area, which Espresso requires for
+ * clicks. Fails with the last assertion error if this does not happen within the timeout.
+ *
+ * Espresso waits for the main thread to be idle, but not for views that only reach their final
+ * position with the next drawn frame. On Android 6 to 8, for example, the overflow menu popup is
+ * not fully visible yet right after opening it.
+ */
+fun ViewInteraction.awaitDisplayed(timeoutMillis: Long = 5_000): ViewInteraction {
+    val deadline = SystemClock.uptimeMillis() + timeoutMillis
+    while (true) {
+        try {
+            return check(matches(isDisplayingAtLeast(90)))
+        } catch (e: Throwable) {
+            if (SystemClock.uptimeMillis() >= deadline) throw e
+            Thread.sleep(50)
+        }
     }
 }
