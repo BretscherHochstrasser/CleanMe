@@ -21,13 +21,11 @@
         <activity
             android:name=".settings.SettingsActivity"
             android:label="@string/settings_title"
-            android:parentActivityName=".MainActivity"
-            tools:targetApi="jelly_bean" />
+            android:parentActivityName=".MainActivity" />
         <activity
             android:name=".about.AboutActivity"
             android:label="@string/about_title"
-            android:parentActivityName=".MainActivity"
-            tools:targetApi="jelly_bean" />
+            android:parentActivityName=".MainActivity" />
         <activity
             android:name=".welcome.WelcomeWizardActivity"
             android:theme="@style/CleanMeWelcomeScreenTheme" />

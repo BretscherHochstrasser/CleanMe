@@ -4,10 +4,8 @@ import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContract
-import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import ch.bretscherhochstrasser.cleanme.R
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -20,7 +18,6 @@ class OverlayPermissionHelper(
 ) {
 
     private val overlaySettings = activity.registerForActivityResult(object : ActivityResultContract<Void?, Void?>() {
-        @RequiresApi(Build.VERSION_CODES.M)
         override fun createIntent(context: Context, input: Void?): Intent {
             // construct intent to request permission
             return Intent(
@@ -30,13 +27,11 @@ class OverlayPermissionHelper(
         }
 
         override fun parseResult(resultCode: Int, intent: Intent?): Void? {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                // if so check once again if we have permission
-                if (permissionWrapper.canDrawOverlay) {
-                    onPermissionGranted?.invoke()
-                } else {
-                    onPermissionDenied?.invoke()
-                }
+            // check once again if we have permission
+            if (permissionWrapper.canDrawOverlay) {
+                onPermissionGranted?.invoke()
+            } else {
+                onPermissionDenied?.invoke()
             }
             return null
         }
@@ -49,13 +44,12 @@ class OverlayPermissionHelper(
         // check if we already  have permission to draw over other apps
         if (permissionWrapper.canDrawOverlay) {
             onPermissionGranted?.invoke()
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        } else {
             // if not show the info dialog
             showPermissionInfoDialog()
         }
     }
 
-    @RequiresApi(Build.VERSION_CODES.M)
     private fun showPermissionInfoDialog() {
         MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.settings_dialog_overlay_permission_info_title)
@@ -70,7 +64,6 @@ class OverlayPermissionHelper(
             .show()
     }
 
-    @RequiresApi(Build.VERSION_CODES.M)
     private fun openDeviceOverlaySettings() {
         overlaySettings.launch(null)
     }

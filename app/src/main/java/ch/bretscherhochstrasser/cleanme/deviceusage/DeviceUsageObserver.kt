@@ -1,7 +1,6 @@
 package ch.bretscherhochstrasser.cleanme.deviceusage
 
 import android.content.Context
-import android.os.Build
 import android.os.PowerManager
 import androidx.lifecycle.Observer
 import ch.bretscherhochstrasser.cleanme.helper.RepeatingUpdater
@@ -85,11 +84,6 @@ class DeviceUsageObserver(
     private val deviceInUse: Boolean
         get() {
             val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-            return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH) {
-                powerManager.isInteractive
-            } else {
-                @Suppress("DEPRECATION")
-                powerManager.isScreenOn
-            }
+            return powerManager.isInteractive
         }
 }
