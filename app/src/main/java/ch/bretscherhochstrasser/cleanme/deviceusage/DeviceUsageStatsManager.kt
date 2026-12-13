@@ -2,6 +2,7 @@ package ch.bretscherhochstrasser.cleanme.deviceusage
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import ch.bretscherhochstrasser.cleanme.annotation.AppContext
@@ -37,13 +38,13 @@ class DeviceUsageStatsManager(@AppContext private val context: Context) {
     private var screenOnCount: Int
         get() = usageStatPrefs.getInt(PREF_SCREEN_ON_COUNT, 0)
         set(value) {
-            usageStatPrefs.edit().putInt(PREF_SCREEN_ON_COUNT, value).apply()
+            usageStatPrefs.edit { putInt(PREF_SCREEN_ON_COUNT, value) }
         }
 
     private var deviceUseDuration: Long
         get() = usageStatPrefs.getLong(PREF_DEVICE_USE_DURATION, 0)
         set(value) {
-            usageStatPrefs.edit().putLong(PREF_DEVICE_USE_DURATION, value).apply()
+            usageStatPrefs.edit { putLong(PREF_DEVICE_USE_DURATION, value) }
         }
 
     fun resetStats() {

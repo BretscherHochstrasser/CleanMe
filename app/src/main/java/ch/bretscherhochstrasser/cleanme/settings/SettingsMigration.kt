@@ -2,6 +2,7 @@ package ch.bretscherhochstrasser.cleanme.settings
 
 import android.content.Context
 import android.os.Build
+import androidx.core.content.edit
 import ch.bretscherhochstrasser.cleanme.annotation.AppContext
 import timber.log.Timber
 import toothpick.InjectConstructor
@@ -39,7 +40,7 @@ class SettingsMigration(
         if (legacyPrefs.getBoolean(LEGACY_WELCOME_PREF_COMPLETED, false)) {
             appSettings.welcomeCompleted = true
         }
-        legacyPrefs.edit().clear().commit()
+        legacyPrefs.edit(commit = true) { clear() }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             context.deleteSharedPreferences(LEGACY_WELCOME_PREF_NAME)
         }

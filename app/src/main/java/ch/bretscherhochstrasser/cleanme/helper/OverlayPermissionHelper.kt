@@ -3,10 +3,10 @@ package ch.bretscherhochstrasser.cleanme.helper
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
-import android.net.Uri
 import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.net.toUri
 import ch.bretscherhochstrasser.cleanme.R
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import toothpick.InjectConstructor
@@ -22,7 +22,7 @@ class OverlayPermissionHelper(
             // construct intent to request permission
             return Intent(
                 Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                Uri.parse("package:${context.packageName}")
+                "package:${context.packageName}".toUri()
             )
         }
 
