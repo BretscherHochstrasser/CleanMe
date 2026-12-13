@@ -7,6 +7,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.LiveData
 import ch.bretscherhochstrasser.cleanme.R
 import org.threeten.bp.Duration
+import java.util.Locale
 
 /**
  * Extension property to avoid null handling for live data values
@@ -20,8 +21,9 @@ val <T> LiveData<T>.valueNN: T
  */
 fun formatCountdownHoursAndMinutes(millis: Long): String {
     val duration = Duration.ofMillis(millis)
-    var formatted =
-        String.format("%02d:%02d", duration.abs().toHours(), duration.abs().toMinutes() % 60)
+    var formatted = String.format(
+        Locale.getDefault(), "%02d:%02d", duration.abs().toHours(), duration.abs().toMinutes() % 60
+    )
     if (duration.isNegative) formatted = "+$formatted"
     return formatted
 }

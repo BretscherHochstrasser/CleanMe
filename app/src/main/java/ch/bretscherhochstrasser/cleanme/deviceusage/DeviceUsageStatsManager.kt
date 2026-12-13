@@ -69,11 +69,7 @@ class DeviceUsageStatsManager(@AppContext private val context: Context) {
     }
 
     override fun toString(): String {
-        return String.format(
-            "DeviceUsageStats[screenOnCount=%d, deviceUseDuration=%dms]",
-            screenOnCount,
-            deviceUseDuration
-        )
+        return "DeviceUsageStats[screenOnCount=$screenOnCount, deviceUseDuration=${deviceUseDuration}ms]"
     }
 
 }
