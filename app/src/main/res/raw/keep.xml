@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Resources to keep when shrinking resources (release build).
+    play-services-oss-licenses looks up its layouts by name at runtime, so the resource shrinker
+    cannot see that they are used. Without them, the 3rd party licenses screen crashes.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@layout/libraries_social_licenses_*,@layout/license_menu_*" />
