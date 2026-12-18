@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Backup and device transfer rules for Android 12+ (API 31+). Android 11 and older use
+    backup_descriptor.xml (android:fullBackupContent) instead: keep both in sync.
+    The device usage stats belong to the device and are not restored on another one.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude
+            domain="sharedpref"
+            path="device_usage_stats.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude
+            domain="sharedpref"
+            path="device_usage_stats.xml" />
+    </device-transfer>
+</data-extraction-rules>

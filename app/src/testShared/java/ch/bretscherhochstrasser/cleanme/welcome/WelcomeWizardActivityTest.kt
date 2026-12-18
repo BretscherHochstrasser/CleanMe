@@ -3,8 +3,7 @@ package ch.bretscherhochstrasser.cleanme.welcome
 import android.app.Activity
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.lifecycle.Lifecycle
-import androidx.test.core.app.launchActivity
+import androidx.test.core.app.launchActivityForResult
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.assertion.ViewAssertions.matches
@@ -12,14 +11,17 @@ import androidx.test.espresso.matcher.ViewMatchers.*
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import ch.bretscherhochstrasser.cleanme.MockitoTest
 import ch.bretscherhochstrasser.cleanme.R
+import ch.bretscherhochstrasser.cleanme.awaitDestroyed
 import ch.bretscherhochstrasser.cleanme.annotation.ApplicationScope
 import ch.bretscherhochstrasser.cleanme.settings.AppSettings
 import ch.bretscherhochstrasser.cleanme.withDrawable
 import org.hamcrest.CoreMatchers.allOf
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mock
+import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import toothpick.Toothpick
 import toothpick.testing.ToothPickTestModule
@@ -38,10 +40,15 @@ class WelcomeWizardActivityTest : MockitoTest() {
             .installTestModules(ToothPickTestModule(this))
     }
 
+    @After
+    fun tearDown() {
+        Toothpick.closeScope(ApplicationScope::class.java)
+    }
+
     @Test
     fun testWizardSteps_OverlaySupported() {
         whenever(mockAppSettings.overlaySupported).thenReturn(true)
-        launchActivity<WelcomeWizardActivity>().use {
+        launchActivityForResult<WelcomeWizardActivity>().use {
 
             verifyWizardPage(
                 R.drawable.welcome_intro,
@@ -78,15 +85,17 @@ class WelcomeWizardActivityTest : MockitoTest() {
             )
             onView(withId(R.id.wel_button_done)).perform(click())
 
-            assertThat(it.state, Is(Lifecycle.State.DESTROYED))
+            // getResult() waits until the activity is finished
             assertThat(it.result.resultCode, Is(Activity.RESULT_OK))
+            it.awaitDestroyed()
+            verify(mockAppSettings).welcomeCompleted = true
         }
     }
 
     @Test
     fun testWizardSteps_OverlayNotSupported() {
         whenever(mockAppSettings.overlaySupported).thenReturn(false)
-        launchActivity<WelcomeWizardActivity>().use {
+        launchActivityForResult<WelcomeWizardActivity>().use {
 
             verifyWizardPage(
                 R.drawable.welcome_intro,
@@ -116,8 +125,10 @@ class WelcomeWizardActivityTest : MockitoTest() {
             )
             onView(withId(R.id.wel_button_done)).perform(click())
 
-            assertThat(it.state, Is(Lifecycle.State.DESTROYED))
+            // getResult() waits until the activity is finished
             assertThat(it.result.resultCode, Is(Activity.RESULT_OK))
+            it.awaitDestroyed()
+            verify(mockAppSettings).welcomeCompleted = true
         }
     }
 
@@ -130,6 +141,9 @@ class WelcomeWizardActivityTest : MockitoTest() {
         // pager. Also gives the animation more time to finish before checking the image.
         onView(withText(title)).check(matches(isDisplayed()))
         onView(withText(text)).check(matches(isDisplayed()))
-        onView(allOf(withId(R.id.wel_image), isDisplayed())).check(matches(withDrawable(drawable)))
+        // match the image of the page showing the title: right after a page change, the previous
+        // page can still be attached and displayed while it is being removed (e.g. on large screens)
+        onView(allOf(withId(R.id.wel_image), withParent(hasDescendant(withText(title)))))
+            .check(matches(allOf(isDisplayed(), withDrawable(drawable))))
     }
 }

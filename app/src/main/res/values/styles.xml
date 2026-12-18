@@ -19,17 +19,13 @@
         <!-- no special customizations in non-dark mode -->
     </style>
 
-    <!-- Custom WelcomeScreenTheme to override button texts for translations -->
-    <style name="CleanMeWelcomeScreenTheme" parent="WelcomeScreenTheme">
-        <item name="welcomeButtonDoneText">@string/welcome_button_done</item>
-        <item name="welcomeButtonSkipText">@string/welcome_button_skip</item>
-    </style>
-
-    <!-- Override TimeDurationPickerDialog's style to apply primary color to duration background -->
-    <style name="Widget.TimeDurationPicker.Dialog">
-        <item name="durationDisplayBackground">?colorPrimary</item>
-        <item name="textAppearanceDisplay">@style/TextAppearance.TimeDurationPicker.Display.Large.Dark</item>
-        <item name="textAppearanceUnit">@style/TextAppearance.TimeDurationPicker.Unit.Large.Dark</item>
+    <!-- Theme for the welcome wizard, without action bar -->
+    <style name="CleanMeWelcomeScreenTheme" parent="AppTheme">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:statusBarColor">@color/primaryDarkColor</item>
+        <item name="android:navigationBarColor">@color/primaryDarkColor</item>
+        <item name="android:windowBackground">@color/primaryColor</item>
     </style>
 
 </resources>

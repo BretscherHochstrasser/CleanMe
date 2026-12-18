@@ -3,6 +3,7 @@ package ch.bretscherhochstrasser.cleanme.settings
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
+import androidx.core.content.edit
 import ch.bretscherhochstrasser.cleanme.annotation.AppContext
 import ch.bretscherhochstrasser.cleanme.overlay.ParticleGrowthModel
 import org.threeten.bp.Duration
@@ -27,6 +28,7 @@ class AppSettings(@AppContext private val context: Context) {
         private const val PREF_OVERLAY_PARTICLE_SIZE = "overlay_particle_size"
         private const val PREF_OVERLAY_PARICLE_GROWTH_MODEL = "overlay_particle_growth_model"
         private const val PREF_START_ON_BOOT = "start_on_boot"
+        private const val PREF_WELCOME_COMPLETED = "welcome_completed"
 
         private const val DEFAULT_CLEAN_INTERVAL = 120 // 2 hours
         private const val DEFAULT_MAX_OVERLAY_PARTICLE_COUNT = 25
@@ -47,7 +49,7 @@ class AppSettings(@AppContext private val context: Context) {
             return settings.getBoolean(PREF_SERVICE_ENABLED, true)
         }
         set(value) {
-            settings.edit().putBoolean(PREF_SERVICE_ENABLED, value).apply()
+            settings.edit { putBoolean(PREF_SERVICE_ENABLED, value) }
         }
 
     /**
@@ -58,7 +60,7 @@ class AppSettings(@AppContext private val context: Context) {
             return settings.getBoolean(PREF_OVERLAY_ENABLED, false)
         }
         set(value) {
-            settings.edit().putBoolean(PREF_OVERLAY_ENABLED, value).apply()
+            settings.edit { putBoolean(PREF_OVERLAY_ENABLED, value) }
         }
 
     /**
@@ -73,7 +75,7 @@ class AppSettings(@AppContext private val context: Context) {
             return Duration.ofMinutes(durationInMinutes.toLong())
         }
         set(value) {
-            settings.edit().putInt(PREF_CLEAN_INTERVAL, value.toMinutes().toInt()).apply()
+            settings.edit { putInt(PREF_CLEAN_INTERVAL, value.toMinutes().toInt()) }
         }
 
     /**
@@ -88,7 +90,7 @@ class AppSettings(@AppContext private val context: Context) {
         }
         set(value) {
             check(value > 0) { "max overlay particle count must be a positive value" }
-            settings.edit().putInt(PREF_MAX_OVERLAY_PARTICLE_COUNT, value).apply()
+            settings.edit { putInt(PREF_MAX_OVERLAY_PARTICLE_COUNT, value) }
         }
 
     /**
@@ -102,7 +104,7 @@ class AppSettings(@AppContext private val context: Context) {
             )
         }
         set(value) {
-            settings.edit().putBoolean(PREF_START_ON_BOOT, value).apply()
+            settings.edit { putBoolean(PREF_START_ON_BOOT, value) }
         }
 
     /**
@@ -118,7 +120,7 @@ class AppSettings(@AppContext private val context: Context) {
         }
         set(value) {
             check(value in 0..255) { "overlay particle alpha must be in the range 0..255" }
-            settings.edit().putInt(PREF_OVERLAY_PARTICLE_ALPHA, value).apply()
+            settings.edit { putInt(PREF_OVERLAY_PARTICLE_ALPHA, value) }
         }
 
     /**
@@ -143,7 +145,7 @@ class AppSettings(@AppContext private val context: Context) {
         }
         set(value) {
             check(value > 0)
-            settings.edit().putInt(PREF_OVERLAY_PARTICLE_SIZE, value).apply()
+            settings.edit { putInt(PREF_OVERLAY_PARTICLE_SIZE, value) }
         }
 
     /**
@@ -158,7 +160,18 @@ class AppSettings(@AppContext private val context: Context) {
             )
         }
         set(value) {
-            settings.edit().putString(PREF_OVERLAY_PARICLE_GROWTH_MODEL, value.name).apply()
+            settings.edit { putString(PREF_OVERLAY_PARICLE_GROWTH_MODEL, value.name) }
+        }
+
+    /**
+     * Indicates whether the user has completed (or skipped) the welcome wizard
+     */
+    var welcomeCompleted: Boolean
+        get() {
+            return settings.getBoolean(PREF_WELCOME_COMPLETED, false)
+        }
+        set(value) {
+            settings.edit { putBoolean(PREF_WELCOME_COMPLETED, value) }
         }
 
     /**

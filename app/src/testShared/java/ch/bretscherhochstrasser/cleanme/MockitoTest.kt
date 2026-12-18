@@ -1,7 +1,13 @@
 package ch.bretscherhochstrasser.cleanme
 
+import android.Manifest
+import android.os.Build
+import androidx.test.rule.GrantPermissionRule
 import org.junit.After
+import org.junit.Assume.assumeTrue
 import org.junit.Before
+import org.junit.Rule
+import org.junit.rules.TestRule
 import org.mockito.MockitoAnnotations
 
 
@@ -10,16 +16,36 @@ import org.mockito.MockitoAnnotations
  */
 open class MockitoTest {
 
+    /**
+     * Grant the notification permission on Android 13+. Otherwise the system shows a permission
+     * dialog on app start (notification channel creation), which pauses the activity under test.
+     */
+    @get:Rule
+    val notificationPermissionRule: TestRule =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            GrantPermissionRule.grant(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            TestRule { base, _ -> base }
+        }
+
     private var closeable: AutoCloseable? = null
 
     @Before
     fun openMocks() {
+        // Mocking final (Kotlin) classes on a device requires attaching a JVMTI agent at runtime
+        // (dexmaker-mockito-inline), which is only supported on Android 9 (API 28) and newer.
+        // Local unit tests (plain JVM or Robolectric) are not affected, regardless of the SDK.
+        assumeTrue(
+            "Mockito inline mocking requires API 28+ on a device",
+            !isRunningOnDevice || Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+        )
         closeable = MockitoAnnotations.openMocks(this)
     }
 
     @After
     @Throws(Exception::class)
     fun releaseMocks() {
-        closeable!!.close()
+        // null if the test was skipped before the mocks were opened
+        closeable?.close()
     }
 }

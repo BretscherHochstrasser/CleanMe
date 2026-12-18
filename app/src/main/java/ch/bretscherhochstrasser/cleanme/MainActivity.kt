@@ -1,5 +1,6 @@
 package ch.bretscherhochstrasser.cleanme
 
+import ch.bretscherhochstrasser.cleanme.helper.applySystemBarInsetsAsPadding
 import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
@@ -13,11 +14,13 @@ import ch.bretscherhochstrasser.cleanme.databinding.ActivityMainBinding
 import ch.bretscherhochstrasser.cleanme.deviceusage.DeviceUsageStats
 import ch.bretscherhochstrasser.cleanme.deviceusage.DeviceUsageStatsManager
 import ch.bretscherhochstrasser.cleanme.helper.formatCountdownHoursAndMinutes
+import ch.bretscherhochstrasser.cleanme.notification.NotificationPermissionHelper
 import ch.bretscherhochstrasser.cleanme.service.ReminderManager
+import ch.bretscherhochstrasser.cleanme.service.ServiceHelper
 import ch.bretscherhochstrasser.cleanme.settings.AppSettings
 import ch.bretscherhochstrasser.cleanme.settings.SettingsActivity
+import ch.bretscherhochstrasser.cleanme.welcome.WelcomeHelper
 import ch.bretscherhochstrasser.cleanme.welcome.WelcomeWizardActivity
-import com.stephentuso.welcome.WelcomeHelper
 import toothpick.ktp.KTP
 import toothpick.ktp.delegate.inject
 import toothpick.smoothie.lifecycle.closeOnDestroy
@@ -27,8 +30,10 @@ class MainActivity : AppCompatActivity() {
     private val deviceUsageStatsManager: DeviceUsageStatsManager by inject<DeviceUsageStatsManager>()
     private val reminderManager: ReminderManager by inject<ReminderManager>()
     private val appSettings: AppSettings by inject<AppSettings>()
+    private val serviceHelper: ServiceHelper by inject<ServiceHelper>()
 
     private val welcomeScreen = WelcomeHelper(this, WelcomeWizardActivity::class.java)
+    private val notificationPermissionHelper = NotificationPermissionHelper(this)
 
     private lateinit var binding: ActivityMainBinding
 
@@ -38,10 +43,12 @@ class MainActivity : AppCompatActivity() {
             .closeOnDestroy(this)
             .inject(this)
 
-        welcomeScreen.show(savedInstanceState)
+        welcomeScreen.show(savedInstanceState, appSettings.welcomeCompleted)
+        notificationPermissionHelper.onCreate(savedInstanceState)
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.applySystemBarInsetsAsPadding()
 
         deviceUsageStatsManager.deviceUsageStats.observe(this, {
             onUpdateDeviceStats(it)
@@ -54,6 +61,18 @@ class MainActivity : AppCompatActivity() {
 
         binding.buttonSettings.setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // make sure the service is running, starting it in the background may not have been allowed
+        if (appSettings.serviceEnabled) {
+            serviceHelper.startObserveDeviceUsage()
+        }
+        // ask for the notification permission after the welcome wizard was completed
+        if (appSettings.welcomeCompleted) {
+            notificationPermissionHelper.requestPermissionIfRequired()
         }
     }
 
@@ -72,6 +91,7 @@ class MainActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         welcomeScreen.onSaveInstanceState(outState)
+        notificationPermissionHelper.onSaveInstanceState(outState)
     }
 
     private fun onUpdateDeviceStats(stats: DeviceUsageStats) {

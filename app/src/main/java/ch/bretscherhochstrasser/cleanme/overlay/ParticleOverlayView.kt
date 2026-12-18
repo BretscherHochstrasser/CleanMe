@@ -4,9 +4,10 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import android.util.TypedValue
+import android.view.Surface
 import android.view.View
-import android.view.WindowManager
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.graphics.withTranslation
 import toothpick.InjectConstructor
 import java.util.*
 
@@ -20,8 +21,6 @@ class ParticleOverlayView(context: Context) : View(context) {
     private val particles = LinkedList<Particle>()
 
     private val drawableCache = EnumMap<ParticleType, Drawable>(ParticleType::class.java)
-
-    private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
 
     val particleCount: Int
         get() {
@@ -59,38 +58,34 @@ class ParticleOverlayView(context: Context) : View(context) {
         return particle
     }
 
-    override fun draw(canvas: Canvas?) {
+    override fun draw(canvas: Canvas) {
         super.draw(canvas)
-        if (canvas != null) {
-            val particleSize = TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP, particleSize.toFloat(), resources.displayMetrics
-            ).toInt()
-            val availableWidth = width - particleSize
-            val availableHeight = height - particleSize
-            val rotationHelper =
-                RotationHelper.fromScreenRotation(windowManager.defaultDisplay.rotation)
+        val particleSize = TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_DIP, particleSize.toFloat(), resources.displayMetrics
+        ).toInt()
+        val availableWidth = width - particleSize
+        val availableHeight = height - particleSize
+        // the view is attached to a display while it is drawn
+        val rotationHelper =
+            RotationHelper.fromScreenRotation(display?.rotation ?: Surface.ROTATION_0)
 
-            particles.forEach {
-                val particleDrawable = loadDrawable(it.type)
-                particleDrawable.setBounds(0, 0, particleSize, particleSize)
-                particleDrawable.alpha = alpha
+        particles.forEach {
+            val particleDrawable = loadDrawable(it.type)
+            particleDrawable.setBounds(0, 0, particleSize, particleSize)
+            particleDrawable.alpha = alpha
 
-                val drawPos = rotationHelper.calculateOrientationCorrectedPosition(
-                    it.relPosX, it.relPosY, availableWidth, availableHeight
-                )
+            val drawPos = rotationHelper.calculateOrientationCorrectedPosition(
+                it.relPosX, it.relPosY, availableWidth, availableHeight
+            )
 
-                canvas.save()
-
-                // translate to center of particle to draw
-                canvas.translate(drawPos.x + particleSize / 2, drawPos.y + particleSize / 2)
+            // translate to center of particle to draw
+            canvas.withTranslation(drawPos.x + particleSize / 2, drawPos.y + particleSize / 2) {
                 // rotate to apply particle rotation and correct for screen rotation
-                canvas.rotate(it.rotationAngle + rotationHelper.correctionAngle)
+                rotate(it.rotationAngle + rotationHelper.correctionAngle)
                 // translate to top-left of particle position
-                canvas.translate(-particleSize / 2f, -particleSize / 2f)
+                translate(-particleSize / 2f, -particleSize / 2f)
                 // draw particle
-                particleDrawable.draw(canvas)
-
-                canvas.restore()
+                particleDrawable.draw(this)
             }
         }
     }

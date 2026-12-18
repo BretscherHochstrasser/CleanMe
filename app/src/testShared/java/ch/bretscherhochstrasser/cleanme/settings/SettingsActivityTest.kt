@@ -185,13 +185,15 @@ class SettingsActivityTest : MockitoTest() {
 
             onView(withId(R.id.button_edit_clean_interval)).perform(scrollTo(), click())
             // selection dialog opens
-            onView(withId(R.id.hours)).inRoot(isDialog()).check(matches(withText("01")))
-            onView(withId(R.id.minutes)).inRoot(isDialog()).check(matches(withText("00")))
+            onView(withId(R.id.number_picker_hours)).inRoot(isDialog())
+                .check(matches(withNumberPickerValue(1)))
+            onView(withId(R.id.number_picker_minutes)).inRoot(isDialog())
+                .check(matches(withNumberPickerValue(0)))
             // enter new time
-            onView(withId(R.id.clear)).inRoot(isDialog()).perform(click())
-            onView(withId(R.id.numPad4)).inRoot(isDialog()).perform(click())
-            onView(withId(R.id.numPad3)).inRoot(isDialog()).perform(click())
-            onView(withId(R.id.numPad0)).inRoot(isDialog()).perform(click())
+            onView(withId(R.id.number_picker_hours)).inRoot(isDialog())
+                .perform(setNumberPickerValue(4))
+            onView(withId(R.id.number_picker_minutes)).inRoot(isDialog())
+                .perform(setNumberPickerValue(30))
             onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click())
 
             verify(mockAppSettings).cleanInterval = Duration.ofHours(4).plusMinutes(30)
@@ -288,10 +290,13 @@ class SettingsActivityTest : MockitoTest() {
 
             onView(withId(R.id.switch_overlay_enabled)).perform(scrollTo(), click())
             checkPermissionInfoDialogShown()
-            // click top left of screen at 100/100, outside of the dialog window
+            // click at the left screen edge, vertically centered: outside of the dialog window
+            // (which has horizontal margins) and not on top of the system bars
             onView(withText(R.string.settings_dialog_overlay_permission_info_message)).perform(
                 GeneralClickAction(
-                    Tap.SINGLE, { FloatArray(2) { 100f } }, Press.FINGER,
+                    Tap.SINGLE,
+                    { view -> floatArrayOf(1f, view.resources.displayMetrics.heightPixels / 2f) },
+                    Press.FINGER,
                     InputDevice.SOURCE_UNKNOWN, MotionEvent.BUTTON_PRIMARY, null
                 )
             )

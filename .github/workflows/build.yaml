@@ -4,6 +4,9 @@ name: Build
 # Triggers the workflow on push or pull request events
 on: [push, pull_request]
 
+permissions:
+  contents: read
+
 jobs:
 
   # compile, assemble and run unit tests (incl. Robolectric)
@@ -11,35 +14,54 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout the code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+      - name: Setup JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
       - name: Assemble the app
         run: ./gradlew assembleDebug
       - name: Unit test the app
         run: ./gradlew testDebugUnitTest
       - name: Upload unit test report
-        uses: actions/upload-artifact@v2
+        if: always()
+        uses: actions/upload-artifact@v7
         with:
           name: unit-test-report
           path: app/build/reports/tests/testDebugUnitTest/
 
   # Run connected tests on Android emulator
   connected-test:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
-      - name: Setup JDK 11
-        uses: actions/setup-java@v2
-        with:
-          distribution: 'adopt'
-          java-version: '11'
       - name: Checkout the code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+      - name: Setup JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+      # hardware acceleration for the emulator
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
       - name: Run connected tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 29
+          # same as targetSdk; quoted, the system image is named android-37.0
+          api-level: '37.0'
+          arch: x86_64
           script: ./gradlew connectedDebugAndroidTest
       - name: Upload connected test report
-        uses: actions/upload-artifact@v2
+        if: always()
+        uses: actions/upload-artifact@v7
         with:
           name: connected-test-report
           path: app/build/reports/androidTests/connected/

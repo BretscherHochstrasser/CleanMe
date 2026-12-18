@@ -1,5 +1,6 @@
 package ch.bretscherhochstrasser.cleanme.settings
 
+import ch.bretscherhochstrasser.cleanme.helper.applySystemBarInsetsAsPadding
 import android.os.Bundle
 import android.view.View
 import android.widget.CompoundButton
@@ -17,8 +18,6 @@ import ch.bretscherhochstrasser.cleanme.service.ServiceHelper
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.slider.Slider
 import com.google.android.material.switchmaterial.SwitchMaterial
-import mobi.upod.timedurationpicker.TimeDurationPicker
-import mobi.upod.timedurationpicker.TimeDurationPickerDialog
 import org.threeten.bp.Duration
 import toothpick.ktp.KTP
 import toothpick.ktp.binding.bind
@@ -57,6 +56,7 @@ class SettingsActivity : AppCompatActivity() {
 
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.applySystemBarInsetsAsPadding()
 
         switchTrackDeviceUsageListener = CompoundButton.OnCheckedChangeListener { _, isChecked ->
             appSettings.serviceEnabled = isChecked
@@ -75,17 +75,11 @@ class SettingsActivity : AppCompatActivity() {
         binding.switchStartOnBoot.setOnCheckedChangeListener(switchStartOnBootListener)
 
         binding.buttonEditCleanInterval.setOnClickListener {
-            TimeDurationPickerDialog(
-                this,
-                { _: TimeDurationPicker, interval: Long ->
-                    val newCleanInterval = Duration.ofMillis(interval)
-                    appSettings.cleanInterval = newCleanInterval
-                    setCleanIntervalLabel(newCleanInterval)
-                    triggerOverlayRefresh()
-                },
-                appSettings.cleanInterval.toMillis(),
-                TimeDurationPicker.HH_MM
-            ).show()
+            CleanIntervalPickerDialog(this, appSettings.cleanInterval) { newCleanInterval ->
+                appSettings.cleanInterval = newCleanInterval
+                setCleanIntervalLabel(newCleanInterval)
+                triggerOverlayRefresh()
+            }.show()
         }
 
         if (appSettings.overlaySupported) {

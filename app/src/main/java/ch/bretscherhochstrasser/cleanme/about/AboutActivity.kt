@@ -1,21 +1,22 @@
 package ch.bretscherhochstrasser.cleanme.about
 
+import ch.bretscherhochstrasser.cleanme.helper.applySystemBarInsetsAsPadding
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.net.toUri
 import ch.bretscherhochstrasser.cleanme.BuildConfig
 import ch.bretscherhochstrasser.cleanme.R
 import ch.bretscherhochstrasser.cleanme.annotation.ApplicationScope
 import ch.bretscherhochstrasser.cleanme.databinding.ActivityAboutBinding
+import ch.bretscherhochstrasser.cleanme.welcome.WelcomeHelper
 import ch.bretscherhochstrasser.cleanme.welcome.WelcomeWizardActivity
 import com.google.android.gms.oss.licenses.OssLicensesMenuActivity
-import com.stephentuso.welcome.WelcomeHelper
 import toothpick.ktp.KTP
 import toothpick.smoothie.lifecycle.closeOnDestroy
 
@@ -41,6 +42,7 @@ class AboutActivity : AppCompatActivity() {
 
         binding = ActivityAboutBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.applySystemBarInsetsAsPadding()
 
         binding.labelAppVersion.text = BuildConfig.VERSION_NAME
 
@@ -70,7 +72,7 @@ class AboutActivity : AppCompatActivity() {
 
     private fun goToWebsite() {
         val websiteIntent = Intent(Intent.ACTION_VIEW)
-        websiteIntent.data = Uri.parse(WEB_SITE_URL)
+        websiteIntent.data = WEB_SITE_URL.toUri()
         startActivity(websiteIntent)
     }
 
@@ -93,7 +95,7 @@ class AboutActivity : AppCompatActivity() {
         val body = "\n\n\n\n\n${deviceInfo}"
 
         val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
-            data = Uri.parse("mailto:")
+            data = "mailto:".toUri()
             putExtra(Intent.EXTRA_EMAIL, arrayOf(EMAIL_ADDRESS))
             putExtra(Intent.EXTRA_SUBJECT, subject)
             putExtra(Intent.EXTRA_TEXT, body)

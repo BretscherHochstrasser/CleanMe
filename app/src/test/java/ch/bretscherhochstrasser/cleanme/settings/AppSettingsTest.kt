@@ -31,6 +31,13 @@ class AppSettingsTest {
         assertThat(appSettings.overlayParticleTransparency, Is(25))
         assertThat(appSettings.overlayParticleSize, Is(24))
         assertThat(appSettings.overlayParticleGrowthModel, Is(ParticleGrowthModel.EXPONENTIAL))
+        assertThat(appSettings.welcomeCompleted, Is(false))
+    }
+
+    @Test
+    fun testWelcomeCompleted() {
+        appSettings.welcomeCompleted = true
+        assertThat(appSettings.welcomeCompleted, Is(true))
     }
 
     @Test

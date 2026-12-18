@@ -1,11 +1,13 @@
 package ch.bretscherhochstrasser.cleanme.notification
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
@@ -90,13 +92,9 @@ class NotificationHelper(
         }
 
         val settingsIntent = Intent(context, SettingsActivity::class.java)
-        var flags = PendingIntent.FLAG_UPDATE_CURRENT
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            flags = flags or PendingIntent.FLAG_IMMUTABLE
-        }
         val settingsPendingIntent: PendingIntent? = TaskStackBuilder.create(context)
             .addNextIntentWithParentStack(settingsIntent)
-            .getPendingIntent(0, flags)
+            .getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
         builder.addAction(
             R.drawable.ic_settings_24dp,
@@ -108,10 +106,7 @@ class NotificationHelper(
 
     fun updateServiceNotification(deviceUsageStats: DeviceUsageStats) {
         Timber.d("Updating service notification")
-        notificationManager.notify(
-            NOTIFICATION_ID_SERVICE,
-            createServiceNotification(deviceUsageStats)
-        )
+        notifyIfPermitted(NOTIFICATION_ID_SERVICE, createServiceNotification(deviceUsageStats))
     }
 
     fun showReminderNotification() {
@@ -132,7 +127,7 @@ class NotificationHelper(
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(mainActivityPendingIntent)
             .setAutoCancel(true)
-        notificationManager.notify(NOTIFICATION_ID_REMINDER, builder.build())
+        notifyIfPermitted(NOTIFICATION_ID_REMINDER, builder.build())
     }
 
     fun hideReminderNotification() {
@@ -163,13 +158,24 @@ class NotificationHelper(
             val mainActivityIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             }
-            val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                PendingIntent.FLAG_IMMUTABLE
-            } else {
-                0
-            }
-            return PendingIntent.getActivity(context, 0, mainActivityIntent, flags)
+            return PendingIntent.getActivity(
+                context, 0, mainActivityIntent, PendingIntent.FLAG_IMMUTABLE
+            )
         }
+
+    /**
+     * Posts the notification, if the user granted the notification permission (Android 13+).
+     */
+    private fun notifyIfPermitted(id: Int, notification: Notification) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            Timber.w("Notification permission not granted, notification %d not shown", id)
+            return
+        }
+        notificationManager.notify(id, notification)
+    }
 
     @RequiresApi(Build.VERSION_CODES.O)
     private fun createNotificationChannel(channel: NotificationChannel) {

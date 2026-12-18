@@ -21,6 +21,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import ch.bretscherhochstrasser.cleanme.BuildConfig
 import ch.bretscherhochstrasser.cleanme.R
 import ch.bretscherhochstrasser.cleanme.annotation.ApplicationScope
+import ch.bretscherhochstrasser.cleanme.awaitDisplayed
 import ch.bretscherhochstrasser.cleanme.chooser
 import ch.bretscherhochstrasser.cleanme.getString
 import com.google.android.gms.oss.licenses.OssLicensesMenuActivity
@@ -153,7 +154,7 @@ class AboutActivityTest {
     fun testOpen3rdPartyLicenseActivity() {
         launchActivity<AboutActivity>().use {
             openActionBarOverflowOrOptionsMenu(InstrumentationRegistry.getInstrumentation().context)
-            onView(withText(R.string.about_menu_3rd_party_licenses)).perform(click())
+            onView(withText(R.string.about_menu_3rd_party_licenses)).awaitDisplayed().perform(click())
 
             intended(hasComponent(OssLicensesMenuActivity::class.java.name))
         }
