@@ -12,7 +12,7 @@ android {
         applicationId = "ch.bretscherhochstrasser.cleanme"
         minSdk = 23
         targetSdk = 37
-        versionName = "1.0.0"
+        versionName = "1.1.0"
         versionCode = versionCodeFromName(versionName)
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

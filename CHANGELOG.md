@@ -1,5 +1,14 @@
 # Change Log
 
+## Version 1.1.0
+
+*2026-12-18*
+
+* Adapted for Android 13 to 17
+* Themed app icon (Android 13 and up)
+* Requires Android 6.0 or newer
+* Fixed typos in the German translation
+
 ## Version 1.0.0
 
 *2022-03-12*
